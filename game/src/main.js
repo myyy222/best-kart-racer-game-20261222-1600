@@ -222,18 +222,18 @@ function stageShot(kind) {
     k.total = p.total + ahead; k.z = (p.z + ahead) % game.track.length;
     k.offset = off; k.speed = speed;
   };
-  if (kind === 'cover') {           // drift-boosting through the pack in a wake
+  if (kind === 'cover') {           // LAST place, wake at full pull, hunting the pack
     p.z = game.track.length * 0.545; p.total = game.track.length + p.z;
-    p.lap = 2; p.offset = -0.12; p.speed = 11200; p.drift = 1; p.driftCharge = 0.9;
+    p.lap = 2; p.offset = -0.12; p.speed = 11800; p.drift = 1; p.driftCharge = 0.9;
     p.boost = 1.2; p.item = 'gust';
-    place(game.karts[1], 5200, 0.02, 10200);
-    place(game.karts[2], 2600, -0.5, 9900);
-    place(game.karts[3], 1550, 0.42, 9600);
-    place(game.karts[4], 780, -0.32, 9300);
-    place(game.karts[5], -1500, 0.55, 9000);
-    place(game.karts[6], -3100, -0.55, 8700);
-    place(game.karts[7], -5000, 0.15, 8400);
-    game.steerVis = 0.85; say('THE WAKE PULLS +38%!');
+    place(game.karts[1], 5800, -0.12, 10200);   // leader: its ribbon is the +38% pull
+    place(game.karts[2], 4300, 0.34, 9900);
+    place(game.karts[3], 3100, -0.48, 9600);
+    place(game.karts[4], 2200, 0.4, 9400);
+    place(game.karts[5], 1500, -0.34, 9200);
+    place(game.karts[6], 950, 0.3, 9000);
+    place(game.karts[7], 560, -0.3, 8800);
+    game.steerVis = 0.85; say('8TH PLACE — FASTEST WAKE +38%!');
   } else if (kind === 'grid') {     // start grid, countdown
     game.state = 'count'; game.countT = 2.4;
     game.karts.forEach((k, i) => { k.speed = 0;

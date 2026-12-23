@@ -63,6 +63,15 @@ export function drawSky(ctx, pal, curveShift, t) {
     ctx.beginPath(); ctx.moveTo(bx - 11, by); ctx.quadraticCurveTo(bx - 4, by - 7, bx, by);
     ctx.quadraticCurveTo(bx + 4, by - 7, bx + 11, by); ctx.stroke();
   }
+  // distant mountain ridge with a sunset rim, behind the hills
+  ctx.fillStyle = 'rgba(56,48,104,0.62)'; ctx.beginPath(); ctx.moveTo(0, 430);
+  for (let x = 0; x <= W; x += 32) {
+    const peak = 428 - 34 - Math.abs(Math.sin((x + curveShift * 0.3) * 0.0038 + 1.2)) * 74
+               - Math.sin((x + curveShift * 0.3) * 0.011) * 16;
+    ctx.lineTo(x, peak);
+  }
+  ctx.lineTo(W, 470); ctx.lineTo(0, 470); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,190,130,0.55)'; ctx.lineWidth = 2.5; ctx.stroke();
   // two hill layers
   for (const [base, amp, col, par] of [[392, 66, pal.hill2, 0.55], [428, 44, pal.hill, 0.9]]) {
     ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(0, H * 0.62);
@@ -175,7 +184,8 @@ export function drawKart(ctx, kart, x, y, scale, steer, t) {
   // point forward, so the pull direction reads at a glance
   if (!kart.isPlayer && kart.speed > 3000) {
     const cone = ctx.createLinearGradient(0, -h * 0.2, 0, h * 1.9);
-    cone.addColorStop(0, 'rgba(120,230,255,0.34)');
+    cone.addColorStop(0, 'rgba(140,240,255,0.52)');
+    cone.addColorStop(0.55, 'rgba(80,210,255,0.30)');
     cone.addColorStop(1, 'rgba(120,230,255,0)');
     ctx.fillStyle = cone;
     ctx.beginPath();
@@ -190,10 +200,10 @@ export function drawKart(ctx, kart, x, y, scale, steer, t) {
       ctx.quadraticCurveTo(i * wdt * 0.28, h * 0.55, i * wdt * 0.5, h * 1.7);
       ctx.stroke();
     }
-    ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+    ctx.strokeStyle = 'rgba(255,255,255,0.9)';
     for (let cix = 0; cix < 3; cix++) {
-      const cy = h * (0.4 + cix * 0.45), cw = wdt * (0.13 + cix * 0.07);
-      ctx.lineWidth = Math.max(1, wdt * 0.026);
+      const cy = h * (0.4 + cix * 0.45), cw = wdt * (0.16 + cix * 0.09);
+      ctx.lineWidth = Math.max(1.5, wdt * 0.042);
       ctx.beginPath();
       ctx.moveTo(-cw, cy + h * 0.14); ctx.lineTo(0, cy - h * 0.1);
       ctx.lineTo(cw, cy + h * 0.14); ctx.stroke();
@@ -215,6 +225,8 @@ export function drawKart(ctx, kart, x, y, scale, steer, t) {
     ctx.beginPath(); ctx.roundRect(wx * wdt + lean * 0.2, wy * h, ww * wdt, wh * h, wdt * 0.05); ctx.fill();
     ctx.fillStyle = '#9aa3b2';
     ctx.beginPath(); ctx.arc((wx + ww / 2) * wdt + lean * 0.2, (wy + wh / 2) * h, ww * wdt * 0.3, 0, 7); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = Math.max(1, wdt * 0.012);
+    ctx.beginPath(); ctx.arc((wx + ww / 2) * wdt + lean * 0.2, (wy + wh / 2) * h, ww * wdt * 0.42, 0, 7); ctx.stroke();
     ctx.fillStyle = '#15181f';
   }
   // body: side pods, centre stripe, exhausts
@@ -226,6 +238,12 @@ export function drawKart(ctx, kart, x, y, scale, steer, t) {
   ctx.lineTo(-wdt * 0.2, -h * 0.52); ctx.lineTo(wdt * 0.2, -h * 0.52);
   ctx.lineTo(wdt * 0.42, -h * 0.4); ctx.lineTo(wdt * 0.47, -h * 0.1);
   ctx.quadraticCurveTo(0, h * 0.07, -wdt * 0.47, -h * 0.1); ctx.fill();
+  // sunset highlight sweeping the bodywork
+  ctx.fillStyle = 'rgba(255,210,150,0.38)';
+  ctx.beginPath();
+  ctx.moveTo(-wdt * 0.42, -h * 0.4); ctx.lineTo(-wdt * 0.2, -h * 0.52);
+  ctx.lineTo(wdt * 0.05, -h * 0.52); ctx.lineTo(-wdt * 0.18, -h * 0.36);
+  ctx.closePath(); ctx.fill();
   ctx.fillStyle = 'rgba(255,255,255,0.85)';
   ctx.beginPath();
   ctx.moveTo(-wdt * 0.07, -h * 0.52); ctx.lineTo(wdt * 0.07, -h * 0.52);
@@ -268,7 +286,12 @@ export function drawKart(ctx, kart, x, y, scale, steer, t) {
                                       lean * 0.6, -h * 0.94, wdt * 0.19);
   hg.addColorStop(0, '#ffffff'); hg.addColorStop(0.35, kart.body); hg.addColorStop(1, shade(kart.body, -40));
   ctx.fillStyle = hg;
-  ctx.beginPath(); ctx.arc(lean * 0.6, -h * 0.94, wdt * 0.165, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.arc(lean * 0.6, -h * 0.94, wdt * 0.145, 0, 7); ctx.fill();
+  // helmet centre stripe + steering wheel the gloves grip
+  ctx.fillStyle = 'rgba(255,255,255,0.9)';
+  ctx.beginPath(); ctx.ellipse(lean * 0.6, -h * 0.99, wdt * 0.02, h * 0.07, 0, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#1c2434'; ctx.lineWidth = Math.max(1.5, wdt * 0.03);
+  ctx.beginPath(); ctx.arc(lean * 0.65, -h * 0.56, wdt * 0.13, Math.PI * 0.15, Math.PI * 0.85); ctx.stroke();
   ctx.fillStyle = 'rgba(255,255,255,0.9)';
   ctx.beginPath(); ctx.ellipse(lean * 0.6 - wdt * 0.04, -h * 1.05, wdt * 0.028, h * 0.04, -0.5, 0, 7); ctx.fill();
   ctx.fillStyle = 'rgba(16,24,42,0.9)';
@@ -363,6 +386,16 @@ export function renderRace(ctx, game, t) {
       poly(ctx, seg.p1.screen.x - pw, seg.p1.screen.y, seg.p1.screen.x + pw, seg.p1.screen.y,
                 seg.p2.screen.x + pw2, seg.p2.screen.y, seg.p2.screen.x - pw2, seg.p2.screen.y, '#37c8e8');
     }
+    // asphalt speckle so the road surface reads as tarmac, not flat fill
+    if (seg.p1.screen.w > 60) {
+      ctx.fillStyle = 'rgba(255,255,255,0.10)';
+      for (let d = 0; d < 5; d++) {
+        const fx = ((seg.index * 37 + d * 53) % 100) / 100 - 0.5;
+        ctx.fillRect(seg.p1.screen.x + fx * seg.p1.screen.w * 1.7,
+                     seg.p2.screen.y + ((seg.index + d) % 3),
+                     Math.max(1, seg.p1.screen.w * 0.012), 2);
+      }
+    }
     if (c === 'A' && seg.index >= 3) {
       const lw = seg.p1.screen.w * 0.02, lw2 = seg.p2.screen.w * 0.02;
       for (const f of [-0.5, 0, 0.5])
@@ -436,6 +469,10 @@ export function renderRace(ctx, game, t) {
       ctx.stroke();
     }
   }
+  // warm vignette: one light source, edges fall off
+  const vg = ctx.createRadialGradient(W / 2, H * 0.46, H * 0.42, W / 2, H * 0.52, H * 0.95);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(10,6,24,0.34)');
+  ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
   drawHUD(ctx, game, t);
 }
 
@@ -448,18 +485,19 @@ export function drawHUD(ctx, game, t) {
   const p = game.player;
   // mechanism banner across the top
   ctx.fillStyle = 'rgba(8,12,28,0.72)'; ctx.fillRect(0, 0, W, 54);
-  ctx.fillStyle = '#ffd23f'; ctx.font = 'bold 23px Verdana';
+  ctx.fillStyle = '#ffd23f'; ctx.font = 'bold 30px Verdana';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText('SLIPSTREAM GP — THE FURTHER BACK YOU ARE, THE FASTER THE WAKE PULLS YOU', W / 2, 28);
+  ctx.fillText('SLIPSTREAM GP — LAST PLACE GETS THE FASTEST WAKE', W / 2, 28);
   // position + lap, top-left
-  panel(ctx, 18, 66, 186, 96);
+  panel(ctx, 18, 66, 224, 96);
   ctx.textAlign = 'left'; ctx.fillStyle = '#fff';
   ctx.font = 'bold 52px Verdana';
   ctx.fillText(`${p.place}`, 38, 106);
   ctx.font = 'bold 26px Verdana'; ctx.fillStyle = '#9fb4d8';
   ctx.fillText(`/ ${game.karts.length}`, 100, 116);
   ctx.font = 'bold 27px Verdana'; ctx.fillStyle = '#ffd23f';
-  ctx.fillText(`LAP ${Math.min(p.lap, 3)}/3`, 38, 146);
+  ctx.fillText(p.place === game.karts.length ? `LAST · LAP ${Math.min(p.lap, 3)}/3`
+                                             : `LAP ${Math.min(p.lap, 3)}/3`, 38, 146);
   // wake meter, top-right: the causal HUD
   panel(ctx, W - 318, 66, 300, 96);
   ctx.fillStyle = '#9be7ff'; ctx.font = 'bold 19px Verdana';
@@ -491,14 +529,7 @@ export function drawHUD(ctx, game, t) {
   ctx.fillText(String(Math.round(p.speed / 62)), W - 105, H - 76);
   ctx.fillStyle = '#9fb4d8'; ctx.font = 'bold 18px Verdana';
   ctx.fillText(p.boost > 0 ? 'km/h · BOOST!' : 'km/h', W - 105, H - 36);
-  // standings strip, right side
-  panel(ctx, W - 168, 176, 150, 26 + game.karts.length * 25);
-  ctx.textAlign = 'left'; ctx.font = 'bold 16px Verdana';
-  [...game.karts].sort((a, b) => a.place - b.place).forEach((k, i) => {
-    ctx.fillStyle = k.body; ctx.fillRect(W - 156, 188 + i * 25, 13, 13);
-    ctx.fillStyle = k.isPlayer ? '#ffd23f' : '#dbe6f7';
-    ctx.fillText(`${k.place} ${k.name}`, W - 136, 196 + i * 25);
-  });
+  // (full standings table shows on the finish screen; cover stays clean)
   if (game.message && game.messageT > 0) {
     ctx.textAlign = 'center'; ctx.font = 'bold 38px Verdana';
     ctx.fillStyle = 'rgba(8,12,28,0.55)';
