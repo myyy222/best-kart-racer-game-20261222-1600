@@ -5,9 +5,9 @@ export const RUMBLE = 3;             // segments per colour band
 export const ROAD_W = 2100;          // half-width of the road
 
 const PALETTES = {
-  coast: { sky: ['#2b6cb0', '#7ec8e3', '#f6d8a8'], hill: '#2f7d5b', hill2: '#256b4c',
-           grassA: '#3da35d', grassB: '#359452', roadA: '#5a5f6e', roadB: '#525664',
-           rumbleA: '#e8e4da', rumbleB: '#d64541', lane: '#f4f1e6', fog: '#bcd9e8' },
+  coast: { sky: ['#1d3a7a', '#c65d7b', '#ffb35c'], hill: '#1e5c4a', hill2: '#173f4d',
+           grassA: '#2e8f57', grassB: '#267a4a', roadA: '#4a4e5e', roadB: '#424656',
+           rumbleA: '#f4f1e6', rumbleB: '#e63b2e', lane: '#ffe9b8', fog: '#e8a37c' },
   dusk:  { sky: ['#2a1a4e', '#7b3f7d', '#f2a65a'], hill: '#3d2b5c', hill2: '#32234c',
            grassA: '#4a5d3a', grassB: '#425434', roadA: '#4c4a5e', roadB: '#444258',
            rumbleA: '#e8e4da', rumbleB: '#8e44ad', lane: '#f4e9d8', fog: '#c9a0b8' },
@@ -68,15 +68,19 @@ function buildCircuit(kind) {
   }
   const pal = PALETTES[kind];
   segs.forEach(s => { s.pal = pal; });
-  // roadside sprites: palms / pines, signs, grandstand near start
-  for (let i = 8; i < segs.length; i += 6) {
-    const side = (i / 6) % 2 ? 1 : -1;
+  // dense roadside: palms / pines, tire stacks, flags, signs, grandstands
+  for (let i = 6; i < segs.length; i += 4) {
+    const side = (i / 4) % 2 ? 1 : -1;
     segs[i].sprites.push({ kind: kind === 'coast' ? 'palm' : 'pine',
-      offset: side * (2.1 + ((i * 37) % 10) / 6) });
-    if (i % 24 === 0) segs[i].sprites.push({ kind: 'sign', offset: -side * 1.55 });
+      offset: side * (1.9 + ((i * 37) % 10) / 7) });
+    segs[i].sprites.push({ kind: i % 12 === 6 ? 'flag' : 'tires',
+      offset: -side * 1.42 });
+    if (i % 24 === 6) segs[i].sprites.push({ kind: 'sign', offset: -side * 1.7 });
+    if (i % 96 === 30) segs[i].sprites.push({ kind: 'stand', offset: side * 2.9 });
+    if (i % 160 === 70) segs[i].sprites.push({ kind: 'house', offset: -side * 2.7 });
   }
-  for (let i = 2; i < 22; i += 4)
-    segs[i].sprites.push({ kind: 'stand', offset: i % 8 ? 2.6 : -2.6 });
+  for (let i = 2; i < 26; i += 4)
+    segs[i].sprites.push({ kind: 'stand', offset: i % 8 ? 2.7 : -2.7 });
   // item rows: five boxes across the road, four rows per lap
   const rows = [0.18, 0.42, 0.66, 0.88].map(f => Math.floor(segs.length * f));
   for (const r of rows)

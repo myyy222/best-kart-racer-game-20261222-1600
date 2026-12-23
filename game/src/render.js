@@ -26,21 +26,42 @@ export function drawSky(ctx, pal, curveShift, t) {
   const g = ctx.createLinearGradient(0, 0, 0, H * 0.62);
   g.addColorStop(0, pal.sky[0]); g.addColorStop(0.55, pal.sky[1]); g.addColorStop(1, pal.sky[2]);
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  // sun with glow
-  const sx = W * 0.78 - curveShift * 0.4, sy = 118;
-  const sg = ctx.createRadialGradient(sx, sy, 8, sx, sy, 150);
-  sg.addColorStop(0, 'rgba(255,244,200,0.95)'); sg.addColorStop(0.25, 'rgba(255,220,150,0.55)');
-  sg.addColorStop(1, 'rgba(255,220,150,0)');
-  ctx.fillStyle = sg; ctx.fillRect(sx - 160, sy - 160, 320, 320);
-  ctx.fillStyle = '#fff3c4'; ctx.beginPath(); ctx.arc(sx, sy, 34, 0, 7); ctx.fill();
-  // clouds
-  ctx.fillStyle = 'rgba(255,255,255,0.75)';
-  for (let i = 0; i < 7; i++) {
+  // low sun with glow, sitting on the horizon
+  const sx = W * 0.72 - curveShift * 0.4, sy = 300;
+  const sg = ctx.createRadialGradient(sx, sy, 8, sx, sy, 260);
+  sg.addColorStop(0, 'rgba(255,236,180,0.95)'); sg.addColorStop(0.3, 'rgba(255,170,90,0.5)');
+  sg.addColorStop(1, 'rgba(255,150,80,0)');
+  ctx.fillStyle = sg; ctx.fillRect(sx - 270, sy - 270, 540, 540);
+  ctx.fillStyle = '#ffe9b8'; ctx.beginPath(); ctx.arc(sx, sy, 52, 0, 7); ctx.fill();
+  // sunset clouds: clustered puffs, pink-lit underneath
+  for (let i = 0; i < 8; i++) {
     const cx = ((i * 263 + t * 6) % (W + 300)) - 150 - curveShift * (0.2 + i * 0.05);
-    const cy = 52 + (i * 47) % 150, s = 26 + (i * 13) % 30;
+    const cy = 86 + (i * 47) % 150, s = 18 + (i * 13) % 22;
+    ctx.fillStyle = 'rgba(255,205,190,0.8)';
     ctx.beginPath();
-    ctx.ellipse(cx, cy, s * 1.9, s * 0.55, 0, 0, 7);
-    ctx.ellipse(cx + s, cy + 6, s * 1.3, s * 0.45, 0, 0, 7); ctx.fill();
+    for (const [ox, oy, r] of [[0, 0, 1], [1.1, 0.25, 0.75], [-1.1, 0.3, 0.7], [0.4, -0.4, 0.8]])
+      ctx.arc(cx + ox * s * 1.6, cy + oy * s, s * r, 0, 7);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(150,90,130,0.35)';
+    ctx.beginPath(); ctx.ellipse(cx, cy + s * 0.55, s * 2.1, s * 0.4, 0, 0, 7); ctx.fill();
+  }
+  // hot-air balloons + birds for depth
+  for (let i = 0; i < 3; i++) {
+    const bx = 330 + i * 300 - curveShift * 0.3, by = 120 + (i % 2) * 70 + Math.sin(t * 0.4 + i) * 6;
+    const cols = ['#e63b2e', '#2e9be6', '#f39c12'][i];
+    ctx.fillStyle = cols; ctx.beginPath(); ctx.arc(bx, by, 26, 0, 7); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.75)';
+    ctx.beginPath(); ctx.ellipse(bx, by, 9, 26, 0, 0, 7); ctx.fill();
+    ctx.strokeStyle = 'rgba(40,30,20,0.7)'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(bx - 12, by + 22); ctx.lineTo(bx - 6, by + 40);
+    ctx.moveTo(bx + 12, by + 22); ctx.lineTo(bx + 6, by + 40); ctx.stroke();
+    ctx.fillStyle = '#7a5230'; ctx.fillRect(bx - 8, by + 40, 16, 11);
+  }
+  ctx.strokeStyle = 'rgba(30,30,60,0.65)'; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+  for (let i = 0; i < 6; i++) {
+    const bx = 120 + i * 90 - curveShift * 0.25, by = 96 + (i % 3) * 26 + Math.sin(t * 2 + i) * 3;
+    ctx.beginPath(); ctx.moveTo(bx - 11, by); ctx.quadraticCurveTo(bx - 4, by - 7, bx, by);
+    ctx.quadraticCurveTo(bx + 4, by - 7, bx + 11, by); ctx.stroke();
   }
   // two hill layers
   for (const [base, amp, col, par] of [[392, 66, pal.hill2, 0.55], [428, 44, pal.hill, 0.9]]) {
@@ -89,7 +110,7 @@ function drawSprite(ctx, kind, x, y, scale, pal) {
     ctx.lineTo(x + h * 0.12, y - h * 1.07); ctx.lineTo(x - h * 0.3, y - h * 1.07);
     ctx.closePath(); ctx.fill();
   } else if (kind === 'stand') {
-    const wdt = s * 5200, h = s * 1900; if (wdt < 6) return;
+    const wdt = Math.min(s * 5200, 560), h = Math.min(s * 1900, 210); if (wdt < 6) return;
     ctx.fillStyle = 'rgba(0,0,0,0.18)';
     ctx.fillRect(x - wdt / 2, y - h * 0.06, wdt, h * 0.08);
     for (let r = 0; r < 4; r++) {
@@ -101,6 +122,40 @@ function drawSprite(ctx, kind, x, y, scale, pal) {
     ctx.beginPath(); ctx.moveTo(x - wdt * 0.56, y - h * 0.98);
     ctx.lineTo(x + wdt * 0.56, y - h * 0.98); ctx.lineTo(x + wdt * 0.44, y - h * 1.18);
     ctx.lineTo(x - wdt * 0.44, y - h * 1.18); ctx.closePath(); ctx.fill();
+    // crowd dots on the tiers
+    const dot = Math.max(1, s * 90);
+    for (let r = 0; r < 4; r++) for (let cix = 0; cix < 26; cix++) {
+      ctx.fillStyle = ['#fff', '#ffd23f', '#9be7ff', '#ffb3a0'][(cix + r * 7) % 4];
+      ctx.fillRect(x - wdt * 0.46 + cix * wdt * 0.036,
+                   y - h * (0.3 + r * 0.17) + ((cix * 13 + r * 7) % 5) * dot * 0.4, dot, dot);
+    }
+  } else if (kind === 'tires') {
+    const wdt = Math.min(s * 700, 150), h = Math.min(s * 540, 115); if (wdt < 4) return;
+    for (let r = 0; r < 3; r++) {
+      ctx.fillStyle = r % 2 ? '#f4f1e6' : '#e63b2e';
+      ctx.beginPath(); ctx.roundRect(x - wdt / 2, y - h * (r + 1) / 3, wdt, h / 3, wdt * 0.14); ctx.fill();
+      ctx.fillStyle = 'rgba(0,0,0,0.25)';
+      ctx.beginPath(); ctx.ellipse(x, y - h * (r + 1) / 3 + h / 6, wdt * 0.2, h * 0.09, 0, 0, 7); ctx.fill();
+    }
+  } else if (kind === 'flag') {
+    const h = Math.min(s * 1350, 215); if (h < 5) return;
+    ctx.strokeStyle = '#e8e4da'; ctx.lineWidth = Math.max(1, s * 45);
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - h); ctx.stroke();
+    for (let r = 0; r < 3; r++) for (let cix = 0; cix < 4; cix++) {
+      ctx.fillStyle = (r + cix) % 2 ? '#15181f' : '#f4f1e6';
+      const fw = h * 0.13, fh = h * 0.1;
+      ctx.fillRect(x + cix * fw, y - h + r * fh + Math.sin(cix * 1.4) * fh * 0.3, fw, fh);
+    }
+  } else if (kind === 'house') {
+    const wdt = Math.min(s * 2700, 350), h = Math.min(s * 1650, 220); if (wdt < 6) return;
+    ctx.fillStyle = '#f6e3c8'; ctx.fillRect(x - wdt / 2, y - h * 0.62, wdt, h * 0.62);
+    ctx.fillStyle = '#b84a39';
+    ctx.beginPath(); ctx.moveTo(x - wdt * 0.58, y - h * 0.62); ctx.lineTo(x, y - h);
+    ctx.lineTo(x + wdt * 0.58, y - h * 0.62); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#ffd23f';
+    for (const wx of [-0.32, -0.1, 0.14, 0.34])
+      ctx.fillRect(x + wx * wdt, y - h * 0.48, wdt * 0.11, h * 0.2);
+    ctx.fillStyle = '#5c3d24'; ctx.fillRect(x - wdt * 0.07, y - h * 0.34, wdt * 0.14, h * 0.34);
   }
 }
 
@@ -111,19 +166,46 @@ export function drawKart(ctx, kart, x, y, scale, steer, t) {
   const bounce = Math.sin(t * 22 + kart.wobble) * h * 0.012 * Math.min(1, kart.speed / 9000);
   const lean = steer * wdt * 0.05 + (kart.drift ? kart.drift * wdt * 0.1 : 0);
   const spinA = kart.spin > 0 ? Math.sin((1.1 - kart.spin) * 14) * 0.9 : 0;
-  ctx.save(); ctx.translate(x, y + bounce); ctx.rotate(spinA * 0.35);
+  ctx.save(); ctx.translate(x, y + bounce);
+  ctx.rotate(spinA * 0.35 + (kart.drift ? kart.drift * 0.055 : steer * 0.02));
   // shadow
-  ctx.fillStyle = 'rgba(0,0,0,0.32)';
-  ctx.beginPath(); ctx.ellipse(0, h * 0.02, wdt * 0.56, h * 0.1, 0, 0, 7); ctx.fill();
-  // wake ribbon behind rival karts: cyan streamers flowing toward camera
+  ctx.fillStyle = 'rgba(0,0,0,0.36)';
+  ctx.beginPath(); ctx.ellipse(0, h * 0.02, wdt * 0.58, h * 0.1, 0, 0, 7); ctx.fill();
+  // wake cone behind rival karts: translucent ribbon + chevrons that
+  // point forward, so the pull direction reads at a glance
   if (!kart.isPlayer && kart.speed > 3000) {
-    ctx.strokeStyle = 'rgba(80,220,255,0.5)'; ctx.lineCap = 'round';
+    const cone = ctx.createLinearGradient(0, -h * 0.2, 0, h * 1.9);
+    cone.addColorStop(0, 'rgba(120,230,255,0.34)');
+    cone.addColorStop(1, 'rgba(120,230,255,0)');
+    ctx.fillStyle = cone;
+    ctx.beginPath();
+    ctx.moveTo(-wdt * 0.3, -h * 0.2); ctx.lineTo(wdt * 0.3, -h * 0.2);
+    ctx.lineTo(wdt * 0.78, h * 1.9); ctx.lineTo(-wdt * 0.78, h * 1.9);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(170,240,255,0.75)'; ctx.lineCap = 'round';
     for (let i = -2; i <= 2; i++) {
-      ctx.lineWidth = Math.max(1, wdt * 0.035);
+      ctx.lineWidth = Math.max(1, wdt * 0.028);
       ctx.beginPath();
-      ctx.moveTo(i * wdt * 0.14, -h * 0.18);
-      ctx.quadraticCurveTo(i * wdt * 0.3, h * 0.5, i * wdt * 0.52, h * 1.5);
+      ctx.moveTo(i * wdt * 0.13, -h * 0.16);
+      ctx.quadraticCurveTo(i * wdt * 0.28, h * 0.55, i * wdt * 0.5, h * 1.7);
       ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+    for (let cix = 0; cix < 3; cix++) {
+      const cy = h * (0.4 + cix * 0.45), cw = wdt * (0.13 + cix * 0.07);
+      ctx.lineWidth = Math.max(1, wdt * 0.026);
+      ctx.beginPath();
+      ctx.moveTo(-cw, cy + h * 0.14); ctx.lineTo(0, cy - h * 0.1);
+      ctx.lineTo(cw, cy + h * 0.14); ctx.stroke();
+    }
+  }
+  // drift smoke
+  if (kart.drift && kart.speed > 5000) {
+    for (let i = 0; i < 7; i++) {
+      const px = -kart.drift * wdt * (0.35 + ((i * 37 + Math.floor(t * 9)) % 40) / 90);
+      const py = -h * 0.04 + ((i * 23) % 30) / 100 * h;
+      ctx.fillStyle = `rgba(235,238,245,${0.32 - i * 0.035})`;
+      ctx.beginPath(); ctx.arc(px, py, wdt * (0.07 + i * 0.016), 0, 7); ctx.fill();
     }
   }
   // wheels
@@ -135,39 +217,72 @@ export function drawKart(ctx, kart, x, y, scale, steer, t) {
     ctx.beginPath(); ctx.arc((wx + ww / 2) * wdt + lean * 0.2, (wy + wh / 2) * h, ww * wdt * 0.3, 0, 7); ctx.fill();
     ctx.fillStyle = '#15181f';
   }
-  // body
+  // body: side pods, centre stripe, exhausts
   const bg = ctx.createLinearGradient(0, -h, 0, 0);
-  bg.addColorStop(0, kart.body); bg.addColorStop(1, shade(kart.body, -45));
+  bg.addColorStop(0, kart.body); bg.addColorStop(1, shade(kart.body, -50));
   ctx.fillStyle = bg;
   ctx.beginPath();
-  ctx.moveTo(-wdt * 0.46, -h * 0.12); ctx.lineTo(-wdt * 0.4, -h * 0.42);
+  ctx.moveTo(-wdt * 0.47, -h * 0.1); ctx.lineTo(-wdt * 0.42, -h * 0.4);
   ctx.lineTo(-wdt * 0.2, -h * 0.52); ctx.lineTo(wdt * 0.2, -h * 0.52);
-  ctx.lineTo(wdt * 0.4, -h * 0.42); ctx.lineTo(wdt * 0.46, -h * 0.12);
-  ctx.quadraticCurveTo(0, h * 0.06, -wdt * 0.46, -h * 0.12); ctx.fill();
-  // rear wing + number plate
-  ctx.fillStyle = shade(kart.body, -25);
-  ctx.fillRect(-wdt * 0.44 + lean * 0.3, -h * 0.78, wdt * 0.88, h * 0.13);
-  ctx.fillRect(-wdt * 0.06, -h * 0.68, wdt * 0.12, h * 0.2);
+  ctx.lineTo(wdt * 0.42, -h * 0.4); ctx.lineTo(wdt * 0.47, -h * 0.1);
+  ctx.quadraticCurveTo(0, h * 0.07, -wdt * 0.47, -h * 0.1); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.85)';
+  ctx.beginPath();
+  ctx.moveTo(-wdt * 0.07, -h * 0.52); ctx.lineTo(wdt * 0.07, -h * 0.52);
+  ctx.lineTo(wdt * 0.1, -h * 0.08); ctx.lineTo(-wdt * 0.1, -h * 0.08);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#2b2f3a';
+  for (const ex of [-0.3, 0.3]) {
+    ctx.beginPath(); ctx.roundRect(ex * wdt - wdt * 0.055, -h * 0.16, wdt * 0.11, h * 0.13, wdt * 0.03); ctx.fill();
+    ctx.fillStyle = '#8b93a5';
+    ctx.beginPath(); ctx.ellipse(ex * wdt, -h * 0.045, wdt * 0.04, h * 0.028, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#2b2f3a';
+  }
+  // rear wing with endplates + plate showing current place
+  ctx.fillStyle = shade(kart.body, -30);
+  ctx.beginPath(); ctx.roundRect(-wdt * 0.46 + lean * 0.3, -h * 0.8, wdt * 0.92, h * 0.12, wdt * 0.03); ctx.fill();
+  ctx.fillRect(-wdt * 0.48 + lean * 0.3, -h * 0.86, wdt * 0.05, h * 0.22);
+  ctx.fillRect(wdt * 0.43 + lean * 0.3, -h * 0.86, wdt * 0.05, h * 0.22);
+  ctx.fillRect(-wdt * 0.05, -h * 0.7, wdt * 0.1, h * 0.2);
   ctx.fillStyle = '#f8f6ee';
-  ctx.beginPath(); ctx.arc(lean * 0.3, -h * 0.34, wdt * 0.13, 0, 7); ctx.fill();
-  ctx.fillStyle = '#1c2434'; ctx.font = `bold ${Math.max(6, wdt * 0.16)}px Verdana`;
+  ctx.beginPath(); ctx.arc(lean * 0.3, -h * 0.32, wdt * 0.105, 0, 7); ctx.fill();
+  ctx.strokeStyle = shade(kart.body, -20); ctx.lineWidth = Math.max(1, wdt * 0.018); ctx.stroke();
+  ctx.fillStyle = '#1c2434'; ctx.font = `bold ${Math.max(6, wdt * 0.135)}px Verdana`;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText(String(kart.i + 1), lean * 0.3, -h * 0.33);
-  // driver: suit, arms to wheel, helmet with visor stripe
+  ctx.fillText(String(kart.place), lean * 0.3, -h * 0.315);
+  // seat back, then driver: suit, arms, gloves, smaller helmet
+  ctx.fillStyle = '#232733';
+  ctx.beginPath(); ctx.roundRect(-wdt * 0.19 + lean * 0.45, -h * 0.86, wdt * 0.38, h * 0.42, wdt * 0.08); ctx.fill();
   ctx.fillStyle = kart.suit;
-  ctx.beginPath(); ctx.roundRect(-wdt * 0.17 + lean * 0.5, -h * 0.82, wdt * 0.34, h * 0.36, wdt * 0.09); ctx.fill();
-  ctx.strokeStyle = kart.suit; ctx.lineWidth = wdt * 0.09; ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.moveTo(-wdt * 0.15 + lean * 0.5, -h * 0.66);
-  ctx.lineTo(-wdt * 0.24 + lean * 0.7, -h * 0.52); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(wdt * 0.15 + lean * 0.5, -h * 0.66);
-  ctx.lineTo(wdt * 0.24 + lean * 0.7, -h * 0.52); ctx.stroke();
-  const hg = ctx.createRadialGradient(-wdt * 0.06 + lean * 0.6, -h * 1.02, wdt * 0.03,
-                                      lean * 0.6, -h * 0.95, wdt * 0.24);
-  hg.addColorStop(0, '#ffffff'); hg.addColorStop(0.35, kart.body); hg.addColorStop(1, shade(kart.body, -35));
+  ctx.beginPath(); ctx.roundRect(-wdt * 0.145 + lean * 0.5, -h * 0.84, wdt * 0.29, h * 0.38, wdt * 0.08); ctx.fill();
+  ctx.strokeStyle = kart.suit; ctx.lineWidth = wdt * 0.075; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(-wdt * 0.13 + lean * 0.5, -h * 0.68);
+  ctx.lineTo(-wdt * 0.23 + lean * 0.7, -h * 0.54); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(wdt * 0.13 + lean * 0.5, -h * 0.68);
+  ctx.lineTo(wdt * 0.23 + lean * 0.7, -h * 0.54); ctx.stroke();
+  ctx.fillStyle = '#1c2434';
+  for (const gx of [-0.23, 0.23]) {
+    ctx.beginPath(); ctx.arc(gx * wdt + lean * 0.7, -h * 0.54, wdt * 0.045, 0, 7); ctx.fill();
+  }
+  const hg = ctx.createRadialGradient(-wdt * 0.05 + lean * 0.6, -h * 1.0, wdt * 0.025,
+                                      lean * 0.6, -h * 0.94, wdt * 0.19);
+  hg.addColorStop(0, '#ffffff'); hg.addColorStop(0.35, kart.body); hg.addColorStop(1, shade(kart.body, -40));
   ctx.fillStyle = hg;
-  ctx.beginPath(); ctx.arc(lean * 0.6, -h * 0.95, wdt * 0.21, 0, 7); ctx.fill();
-  ctx.fillStyle = 'rgba(20,28,44,0.85)';
-  ctx.beginPath(); ctx.roundRect(-wdt * 0.15 + lean * 0.6, -h * 1.0, wdt * 0.3, h * 0.09, wdt * 0.04); ctx.fill();
+  ctx.beginPath(); ctx.arc(lean * 0.6, -h * 0.94, wdt * 0.165, 0, 7); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.9)';
+  ctx.beginPath(); ctx.ellipse(lean * 0.6 - wdt * 0.04, -h * 1.05, wdt * 0.028, h * 0.04, -0.5, 0, 7); ctx.fill();
+  ctx.fillStyle = 'rgba(16,24,42,0.9)';
+  ctx.beginPath(); ctx.roundRect(-wdt * 0.12 + lean * 0.6, -h * 0.985, wdt * 0.24, h * 0.075, wdt * 0.035); ctx.fill();
+  ctx.fillStyle = 'rgba(160,225,255,0.75)';
+  ctx.beginPath(); ctx.roundRect(-wdt * 0.09 + lean * 0.6, -h * 0.978, wdt * 0.08, h * 0.028, wdt * 0.014); ctx.fill();
+  if (kart.isPlayer && wdt > 120) {
+    ctx.font = `bold ${wdt * 0.08}px Verdana`;
+    const yw = ctx.measureText('▼ YOU').width + wdt * 0.09;
+    ctx.fillStyle = 'rgba(8,12,28,0.72)';
+    ctx.beginPath(); ctx.roundRect(lean * 0.6 - yw / 2, -h * 1.33, yw, h * 0.17, h * 0.08); ctx.fill();
+    ctx.fillStyle = '#ffd23f';
+    ctx.fillText('▼ YOU', lean * 0.6, -h * 1.245);
+  }
   // boost flames / drift sparks / shield
   if (kart.boost > 0) {
     for (const fx of [-0.22, 0.22]) {
@@ -307,6 +422,20 @@ export function renderRace(ctx, game, t) {
   // player kart, big at bottom centre
   const pScale = CAM_DEPTH / (CAM_H * 2) * 0.92;
   drawKart(ctx, player, W / 2 + game.steerVis * 26, H - 18, pScale, game.steerVis, t);
+  // speed lines when the wake or a boost is pulling hard
+  const rush = player.speed > 6000 ? Math.max(player.wake, player.boost > 0 ? 0.85 : 0) : 0;
+  if (rush > 0.45) {
+    ctx.strokeStyle = `rgba(255,255,255,${0.07 + rush * 0.1})`; ctx.lineCap = 'round';
+    for (let i = 0; i < 22; i++) {
+      const a = (i / 22) * Math.PI * 2 + ((Math.floor(t * 14) * 37 + i * 61) % 10) / 40;
+      const r0 = 430 + ((i * 53) % 120), r1 = r0 + 40 + rush * 55;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(W / 2 + Math.cos(a) * r0 * 1.35, H * 0.52 + Math.sin(a) * r0 * 0.8);
+      ctx.lineTo(W / 2 + Math.cos(a) * r1 * 1.35, H * 0.52 + Math.sin(a) * r1 * 0.8);
+      ctx.stroke();
+    }
+  }
   drawHUD(ctx, game, t);
 }
 
@@ -318,63 +447,63 @@ function panel(ctx, x, y, w, h, fill = 'rgba(10,16,34,0.62)') {
 export function drawHUD(ctx, game, t) {
   const p = game.player;
   // mechanism banner across the top
-  ctx.fillStyle = 'rgba(8,12,28,0.72)'; ctx.fillRect(0, 0, W, 64);
-  ctx.fillStyle = '#ffd23f'; ctx.font = 'bold 25px Verdana';
+  ctx.fillStyle = 'rgba(8,12,28,0.72)'; ctx.fillRect(0, 0, W, 54);
+  ctx.fillStyle = '#ffd23f'; ctx.font = 'bold 23px Verdana';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText('SLIPSTREAM GP — THE FURTHER BACK YOU ARE, THE FASTER THE WAKE PULLS YOU', W / 2, 33);
+  ctx.fillText('SLIPSTREAM GP — THE FURTHER BACK YOU ARE, THE FASTER THE WAKE PULLS YOU', W / 2, 28);
   // position + lap, top-left
-  panel(ctx, 22, 82, 252, 118);
+  panel(ctx, 18, 66, 186, 96);
   ctx.textAlign = 'left'; ctx.fillStyle = '#fff';
-  ctx.font = 'bold 62px Verdana';
-  ctx.fillText(`${p.place}`, 44, 128);
+  ctx.font = 'bold 52px Verdana';
+  ctx.fillText(`${p.place}`, 38, 106);
   ctx.font = 'bold 26px Verdana'; ctx.fillStyle = '#9fb4d8';
-  ctx.fillText(`/ ${game.karts.length}`, 118, 140);
+  ctx.fillText(`/ ${game.karts.length}`, 100, 116);
   ctx.font = 'bold 27px Verdana'; ctx.fillStyle = '#ffd23f';
-  ctx.fillText(`LAP ${Math.min(p.lap, 3)}/3`, 44, 178);
+  ctx.fillText(`LAP ${Math.min(p.lap, 3)}/3`, 38, 146);
   // wake meter, top-right: the causal HUD
-  panel(ctx, W - 352, 82, 330, 118);
-  ctx.fillStyle = '#9be7ff'; ctx.font = 'bold 21px Verdana';
-  ctx.fillText(p.wakeFrom ? `IN ${p.wakeFrom.name}'S WAKE` : 'NO WAKE — FIND A RIVAL', W - 330, 108);
+  panel(ctx, W - 318, 66, 300, 96);
+  ctx.fillStyle = '#9be7ff'; ctx.font = 'bold 19px Verdana';
+  ctx.fillText(p.wakeFrom ? `IN ${p.wakeFrom.name}'S WAKE` : 'NO WAKE — FIND A RIVAL', W - 298, 90);
   ctx.fillStyle = 'rgba(255,255,255,0.16)';
-  ctx.beginPath(); ctx.roundRect(W - 330, 126, 286, 26, 8); ctx.fill();
-  const wg = ctx.createLinearGradient(W - 330, 0, W - 44, 0);
+  ctx.beginPath(); ctx.roundRect(W - 298, 106, 260, 22, 8); ctx.fill();
+  const wg = ctx.createLinearGradient(W - 298, 0, W - 38, 0);
   wg.addColorStop(0, '#37c8e8'); wg.addColorStop(1, '#bdf3ff');
   ctx.fillStyle = wg;
-  ctx.beginPath(); ctx.roundRect(W - 330, 126, 286 * p.wake, 26, 8); ctx.fill();
-  ctx.fillStyle = '#fff'; ctx.font = 'bold 24px Verdana';
-  ctx.fillText(`WAKE PULL +${Math.round(p.wake * 38)}% SPEED`, W - 330, 178);
+  ctx.beginPath(); ctx.roundRect(W - 298, 106, 260 * p.wake, 22, 8); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 21px Verdana';
+  ctx.fillText(`WAKE PULL +${Math.round(p.wake * 38)}% SPEED`, W - 298, 146);
   // item slot, bottom-left
-  panel(ctx, 22, H - 138, 150, 116);
+  panel(ctx, 18, H - 112, 124, 96);
   ctx.textAlign = 'center';
   if (p.item) {
     const it = ITEMS[p.item];
     ctx.fillStyle = it.color; ctx.font = 'bold 54px Verdana';
-    ctx.fillText(it.glyph, 97, H - 96);
-    ctx.font = 'bold 20px Verdana'; ctx.fillText(it.label, 97, H - 46);
+    ctx.fillText(it.glyph, 80, H - 76);
+    ctx.font = 'bold 20px Verdana'; ctx.fillText(it.label, 80, H - 36);
   } else {
     ctx.fillStyle = '#5f7195'; ctx.font = 'bold 40px Verdana';
-    ctx.fillText('?', 97, H - 96);
-    ctx.font = 'bold 16px Verdana'; ctx.fillText('NO ITEM', 97, H - 46);
+    ctx.fillText('?', 80, H - 76);
+    ctx.font = 'bold 16px Verdana'; ctx.fillText('NO ITEM', 80, H - 36);
   }
   // speed, bottom-right
-  panel(ctx, W - 232, H - 138, 210, 116);
-  ctx.fillStyle = '#fff'; ctx.font = 'bold 56px Verdana';
-  ctx.fillText(String(Math.round(p.speed / 62)), W - 127, H - 94);
+  panel(ctx, W - 192, H - 112, 174, 96);
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 48px Verdana';
+  ctx.fillText(String(Math.round(p.speed / 62)), W - 105, H - 76);
   ctx.fillStyle = '#9fb4d8'; ctx.font = 'bold 18px Verdana';
-  ctx.fillText(p.boost > 0 ? 'km/h · BOOST!' : 'km/h', W - 127, H - 46);
+  ctx.fillText(p.boost > 0 ? 'km/h · BOOST!' : 'km/h', W - 105, H - 36);
   // standings strip, right side
-  panel(ctx, W - 196, 216, 174, 34 + game.karts.length * 30);
-  ctx.textAlign = 'left'; ctx.font = 'bold 19px Verdana';
+  panel(ctx, W - 168, 176, 150, 26 + game.karts.length * 25);
+  ctx.textAlign = 'left'; ctx.font = 'bold 16px Verdana';
   [...game.karts].sort((a, b) => a.place - b.place).forEach((k, i) => {
-    ctx.fillStyle = k.body; ctx.fillRect(W - 182, 232 + i * 30, 16, 16);
+    ctx.fillStyle = k.body; ctx.fillRect(W - 156, 188 + i * 25, 13, 13);
     ctx.fillStyle = k.isPlayer ? '#ffd23f' : '#dbe6f7';
-    ctx.fillText(`${k.place} ${k.name}`, W - 158, 241 + i * 30);
+    ctx.fillText(`${k.place} ${k.name}`, W - 136, 196 + i * 25);
   });
   if (game.message && game.messageT > 0) {
-    ctx.textAlign = 'center'; ctx.font = 'bold 44px Verdana';
+    ctx.textAlign = 'center'; ctx.font = 'bold 38px Verdana';
     ctx.fillStyle = 'rgba(8,12,28,0.55)';
     const wdt = ctx.measureText(game.message).width + 56;
-    ctx.beginPath(); ctx.roundRect(W / 2 - wdt / 2, 196, wdt, 66, 16); ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.fillText(game.message, W / 2, 231);
+    ctx.beginPath(); ctx.roundRect(W / 2 - wdt / 2, 172, wdt, 58, 16); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.fillText(game.message, W / 2, 202);
   }
 }

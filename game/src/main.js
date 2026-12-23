@@ -185,11 +185,15 @@ function drawCount() {
   ctx.textAlign = 'center';
   ctx.font = 'bold 150px Verdana';
   ctx.fillStyle = 'rgba(8,12,28,0.45)';
-  ctx.beginPath(); ctx.arc(W / 2, 330, 118, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.arc(W / 2, 300, 92, 0, 7); ctx.fill();
   ctx.fillStyle = '#ffd23f';
-  ctx.fillText(n > 0 ? String(n) : 'GO!', W / 2, 382);
-  ctx.font = 'bold 30px Verdana'; ctx.fillStyle = '#fff';
-  ctx.fillText(`${game.track.name} · 8 karts · 3 laps · you start last — the wake is your engine`, W / 2, 500);
+  ctx.fillText(n > 0 ? String(n) : 'GO!', W / 2, 348);
+  ctx.font = 'bold 26px Verdana';
+  const line = `${game.track.name} · 8 karts · 3 laps · you start last — the wake is your engine`;
+  const lw = ctx.measureText(line).width + 44;
+  ctx.fillStyle = 'rgba(8,12,28,0.72)';
+  ctx.beginPath(); ctx.roundRect(W / 2 - lw / 2, 428, lw, 50, 14); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.fillText(line, W / 2, 462);
 }
 function drawDone() {
   if (game.state !== 'done') return;
@@ -218,18 +222,18 @@ function stageShot(kind) {
     k.total = p.total + ahead; k.z = (p.z + ahead) % game.track.length;
     k.offset = off; k.speed = speed;
   };
-  if (kind === 'cover') {           // drifting in a rival's wake, pack ahead
-    p.z = game.track.length * 0.52; p.total = game.track.length + p.z;
-    p.lap = 2; p.offset = -0.1; p.speed = 10400; p.drift = 1; p.driftCharge = 0.85;
-    p.item = 'gust';
-    place(game.karts[1], 5200, 0.15, 10200);
-    place(game.karts[2], 3400, -0.35, 9900);
-    place(game.karts[3], 1900, 0.3, 9600);
-    place(game.karts[4], 950, -0.05, 9300);
-    place(game.karts[5], -1600, 0.5, 9000);
-    place(game.karts[6], -3200, -0.5, 8700);
-    place(game.karts[7], -5200, 0.1, 8400);
-    game.steerVis = 0.8; say('IN MIRA\'S WAKE — +38%!');
+  if (kind === 'cover') {           // drift-boosting through the pack in a wake
+    p.z = game.track.length * 0.545; p.total = game.track.length + p.z;
+    p.lap = 2; p.offset = -0.12; p.speed = 11200; p.drift = 1; p.driftCharge = 0.9;
+    p.boost = 1.2; p.item = 'gust';
+    place(game.karts[1], 5200, 0.02, 10200);
+    place(game.karts[2], 2600, -0.5, 9900);
+    place(game.karts[3], 1550, 0.42, 9600);
+    place(game.karts[4], 780, -0.32, 9300);
+    place(game.karts[5], -1500, 0.55, 9000);
+    place(game.karts[6], -3100, -0.55, 8700);
+    place(game.karts[7], -5000, 0.15, 8400);
+    game.steerVis = 0.85; say('THE WAKE PULLS +38%!');
   } else if (kind === 'grid') {     // start grid, countdown
     game.state = 'count'; game.countT = 2.4;
     game.karts.forEach((k, i) => { k.speed = 0;
@@ -253,7 +257,6 @@ function stageShot(kind) {
     game.state = 'done'; game.raceT = 187.4;
     game.player.finished = 187.4;
     game.karts.forEach((k, i) => { if (i) k.finished = 187.4 + i * 2.7; });
-    say('FINISHED 1st!');
   }
   game.position = p.z - 2300; if (game.position < 0) game.position += game.track.length;
   updateWakes(game.karts, game.track.length);
